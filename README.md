@@ -1,2 +1,2 @@
 # x86-emu
-This project is basically abandonded, I found it too difficult to work with my contributor.
+Reviving this project as a solo project as of Nov 17, 2026
