@@ -9,4 +9,4 @@ If I find the time for it, I may even make the added devices required to make it
 AI/LLM DISCLOSURE:
 No code in this project was created with the assistance of a LLM, if this changes I guarantee it will be declared, my LLM usage mostly consists of research (because I don't want to spend an unnecessarry amount of time scouring the Intel SDM, did that once before, not fun.) 
 
-I hope to keep this codebase free of AI code as this is moreso a for-fun project I call my "C-thesis" (As this is the most complicated thing I will have made in C by myself, and is generally great practice.)
+I hope to keep this codebase free of AI code as this is moreso a for-fun project I call my "C-thesis" (As this is the most complicated thing I will have made in C by myself, and is generally great practice.) 

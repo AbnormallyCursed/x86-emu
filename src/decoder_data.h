@@ -2,9 +2,8 @@
 #include <stdbool.h>
 
 enum opcode_group {
-        SINGLE_BYTE, DOUBLE_BYTE, TRIPLE_BYTE
-    };
-
+    SINGLE_BYTE, DOUBLE_BYTE, TRIPLE_BYTE
+};
 
 const uint8_t __PF_UNKNOWN = 0x9B; // Remove, this is actually a single-byte instr!
 const uint8_t __PF_BND = 0xF1; // This is FALSE! This uses a context-dependent 0xF2, UTILIZE PF_REPNE_REPNZ IN-PLACE OF THIS!
