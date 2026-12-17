@@ -48,18 +48,18 @@ local reg64 = {
     [15] = {"R15","R15D","R15W","NA","R15B", "General purpose"}
 }
 local register_read = {
-    [1] = "reg16[__REG_REGN_VALUE__]", -- READ64
-    [2] = "reg16[__REG_REGN_VALUE__] & 0xFFFFFFFFULL", -- READ32
-    [3] = "reg16[__REG_REGN_VALUE__] & 0xFFFFULL", -- READ16
-    [4] = "(reg16[__REG_REGN_VALUE__] >> 8) & 0xFFULL", -- READ8H
-    [5] = "reg16[__REG_REGN_VALUE__] & 0xFFULL", -- READ8L
+    [1] = "reg64[__REG_REGN_VALUE__]", -- READ64
+    [2] = "reg64[__REG_REGN_VALUE__] & 0xFFFFFFFFULL", -- READ32
+    [3] = "reg64[__REG_REGN_VALUE__] & 0xFFFFULL", -- READ16
+    [4] = "(reg64[__REG_REGN_VALUE__] >> 8) & 0xFFULL", -- READ8H
+    [5] = "reg64[__REG_REGN_VALUE__] & 0xFFULL", -- READ8L
 }
 local register_write = {
-    [1] = "reg16[__REG_REGN_VALUE__] = (__xx_WRITE_VALUE__)",
-    [2] = "reg16[__REG_REGN_VALUE__] = (__xx_WRITE_VALUE__ & 0xFFFFFFFFULL)",
-    [3] = "reg16[__REG_REGN_VALUE__] = (reg16[__REG_REGN_VALUE__] & ~0xFFFF) | (__xx_WRITE_VALUE__ & 0xFFFF)",
-    [4] = "reg16[__REG_REGN_VALUE__] = (reg16[__REG_REGN_VALUE__] & ~0xFF00) | ((__xx_WRITE_VALUE__ & 0xFF) << 8))",
-    [5] = "reg16[__REG_REGN_VALUE__] = (reg16[__REG_REGN_VALUE__] & ~0xFF) | (__xx_WRITE_VALUE__ & 0xFF)",
+    [1] = "reg64[__REG_REGN_VALUE__] = (__xx_WRITE_VALUE__)",
+    [2] = "reg64[__REG_REGN_VALUE__] = (__xx_WRITE_VALUE__ & 0xFFFFFFFFULL)",
+    [3] = "reg64[__REG_REGN_VALUE__] = (reg64[__REG_REGN_VALUE__] & ~0xFFFF) | (__xx_WRITE_VALUE__ & 0xFFFF)",
+    [4] = "reg64[__REG_REGN_VALUE__] = (reg64[__REG_REGN_VALUE__] & ~0xFF00) | ((__xx_WRITE_VALUE__ & 0xFF) << 8))",
+    [5] = "reg64[__REG_REGN_VALUE__] = (reg64[__REG_REGN_VALUE__] & ~0xFF) | (__xx_WRITE_VALUE__ & 0xFF)",
 }
 
 local RegisterNameToN = {}
@@ -383,8 +383,8 @@ local function ParseOperand(operand, who, opcode)
         -- These two operand-codes act identically, and the documentation agrees defining both as "r"
         -- I think the only difference is the position (e.g, op1? op2? op3?) which is irrelevant to us
         ModRM_Hint = true
-        read =  "reg16[(modrm >> 3) & 0x07]"
-        write = "reg16[(modrm >> 3) & 0x07] = "..OPERAND_WRITE_TARGET
+        read =  "reg64[(modrm >> 3) & 0x07]"
+        write = "reg64[(modrm >> 3) & 0x07] = "..OPERAND_WRITE_TARGET
     elseif AddressingMethod == "I" or AddressingMethod == "J" then
         -- Immediate data. The operand value is encoded in subsequent bytes of the instruction.
         -- && Original 	The instruction contains a relative offset to be added to the instruction pointer register
@@ -476,8 +476,8 @@ local function ParseOperand(operand, who, opcode)
         return false
     elseif AddressingMethod == "Z" then
         -- The instruction has no ModR/M byte; the three least-significant bits of the opcode byte selects a general-purpose register
-        read = "reg16["..tostring(tonumber(opcode, 16) & 0x07).."]"
-        write = "reg16["..tostring(tonumber(opcode, 16) & 0x07).."] = "..OPERAND_WRITE_TARGET
+        read = "reg64["..tostring(tonumber(opcode, 16) & 0x07).."]"
+        write = "reg64["..tostring(tonumber(opcode, 16) & 0x07).."] = "..OPERAND_WRITE_TARGET
     else
         error("fatal: icv2 fault: 0x"..opcode.." addressing-method '"..tostring(AddressingMethod).."' from operand '"..operand.."' is INVALID.")
     end
@@ -508,6 +508,8 @@ local function CompileOpcodeGroup(data)
         local Operand2 = ParseOperand(row.op2, "op2", PrimaryOpcode)
         local Operand3 = ParseOperand(row.op3, "op3", PrimaryOpcode)
         local Operand4 = ParseOperand(row.op4, "op4", PrimaryOpcode)
+
+        
 
         ::continue::
     end
