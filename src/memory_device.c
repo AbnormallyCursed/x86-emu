@@ -4,6 +4,7 @@
 
 #include "memory_device.h"
 #include "x86_common.h"
+#include "debug.h"
 
 // TODO: need to test it (gotta go rn)
 // TODO: ok so like there's zero error checking (e.g, calloc failure, OOB r/w, etc..) valve pls fix
@@ -12,6 +13,7 @@ struct memory_device* memory_device_create(uint64_t size)
 {
     struct memory_device* new = calloc(1, sizeof(struct memory_device));
     new->ram = calloc(size, sizeof(uint8_t));
+    new->size = size;
     return new;
 }
 
