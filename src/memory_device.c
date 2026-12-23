@@ -3,7 +3,6 @@
 #include <stdlib.h>
 
 #include "memory_device.h"
-#include "x86_common.h"
 #include "debug.h"
 
 // TODO: need to test it (gotta go rn)
@@ -30,7 +29,7 @@ uint8_t memory_device_read8(struct memory_device* dev, uint64_t addr)
         dev->err = ERR_MEM_OOB;
         return 0;
     }
-
+    
     return dev->ram[addr];
 }
 

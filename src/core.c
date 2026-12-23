@@ -23,27 +23,6 @@ static void ud_unimplemented(struct core64* ctx, struct decoded_instr decoded) {
     return;
 }
 
-/* NOTE: this map is redundant, but I am keeping it here for context 
-so I can have this comment make sense in the future:
-
-As according to: https://wiki.osdev.org/X86-64_Instruction_Encoding#Registers
-I think I am just misconceiving the encodings.
-Although you have to admit, thinking they're in alphabetical order was a nice thought
-
-I previously assumed: EAX, EBX, etc.. now I am enlightened, we must update systems
-to reflect this though!
- */
-static const uint8_t rm_to_reg_map[8] = {
-    [0b000] = 0, // EAX
-    [0b001] = 2, // ECX
-    [0b010] = 3, // EDX
-    [0b011] = 1, // EBX
-    [0b100] = 6, // ESP
-    [0b101] = 7, // EBP
-    [0b110] = 4, // ESI
-    [0b111] = 5, // EDI
-};
-
 void step(struct core64* ctx)
 {
     uint64_t qword = memory_device_read64(ctx->ram, ctx->rip);
@@ -132,7 +111,7 @@ void step(struct core64* ctx)
     }
 
     if (instr.rex_byte != 0) {
-        pf_rex_t rex = instr.rex;
+        decoded_rex rex = instr.rex;
         uint8_t rex_byte = instr.rex_byte;
         rex.w = (rex_byte >> 3) & 0x1;
         rex.r = (rex_byte >> 2) & 0x1;

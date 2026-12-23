@@ -494,6 +494,8 @@ local function ParseOperand(operand, who, opcode)
     }
 end
 
+local count_mnemonics = {}
+
 local function CompileOpcodeGroup(data)
     local result = {}
 
@@ -509,7 +511,9 @@ local function CompileOpcodeGroup(data)
         local Operand3 = ParseOperand(row.op3, "op3", PrimaryOpcode)
         local Operand4 = ParseOperand(row.op4, "op4", PrimaryOpcode)
 
-        
+        if NumericOpcode and (row.mnemonic:match("^[A-Z0-9]+$") ~= nil) == true then
+            count_mnemonics[row.mnemonic] = true
+        end
 
         ::continue::
     end
@@ -520,13 +524,34 @@ end
 do
     local data, headers = ftcsv.parse("x86ref-group-single.csv")
     CompileOpcodeGroup(data)
+    local i = 0
+    for k in pairs(count_mnemonics) do
+        i = i + 1
+    end
+    count_mnemonics = {}
+    print("there are "..i.." unique instruction mnemonics in single-group")
     print("Single-Group OK.\n\n")
 end
 
 do
     local data, headers = ftcsv.parse("x86ref-group-multi.csv")
     CompileOpcodeGroup(data)
+    local i = 0
+    for k in pairs(count_mnemonics) do
+        i = i + 1
+    end
+    count_mnemonics = {}
+    print("there are "..i.." unique instruction mnemonics in multi-group")
     print("Multi-Group OK.")
 end
 
 print("Registered "..tostring(ctr_cuz_fun).." valid operands")
+
+do
+    -- Somewhat temporary, mostly used to automate some code writing:
+    local data, headers = ftcsv.parse("x86-64-registers.csv")
+    for _, row in ipairs(data) do
+        local binary = row["X.Reg"]:sub(1,5):gsub("%D", "")
+        print("#define "..row["64-bit GP"].."\t\t(core.reg64[0b"..binary.."])")
+    end
+end

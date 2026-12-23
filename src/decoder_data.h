@@ -21,7 +21,7 @@ typedef struct {
     uint8_t r; // Bit 2: ModR/M.reg extension
     uint8_t x; // Bit 1: SIB.index extension
     uint8_t b; // Bit 0: ModR/M.r/m, SIB.base, or opcode reg extension
-} pf_rex_t;
+} decoded_rex;
 
 enum opcode_group {
     SINGLE_BYTE, DOUBLE_BYTE, TRIPLE_BYTE_38, TRIPLE_BYTE_3A

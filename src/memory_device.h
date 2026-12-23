@@ -11,8 +11,12 @@ struct memory_device {
     uint8_t* ram;
 };
 
-struct memory_device* memory_device_create(uint64_t size);
+enum MEMDEV_OP_STATUS {
+    OK = 0,
+    ERR_MEM_OOB = 1,
+};
 
+struct memory_device* memory_device_create(uint64_t size);
 void memory_device_destroy(struct memory_device* dev);
 
 uint8_t memory_device_read8(struct memory_device* dev, uint64_t addr);

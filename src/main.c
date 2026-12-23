@@ -6,7 +6,9 @@
 
 #include "core.h"
 #include "memory_device.h"
+#include "test.h"
 
+#if !(defined(__COVERAGE__) || defined(COVERAGE_ENABLED))
 #define MAX_LINE 256
 #define MAX_ARGS 10
 #define ADDR64  "0x%016" PRIX64
@@ -33,7 +35,6 @@ static const MapEntry lookup_table[] = {
     {"R13", 13},
     {"R14", 14},
     {"R15", 15},
-    
 };
 
 int map_code_table(char *str) {
@@ -51,16 +52,18 @@ void to_uppercase(char *str) {
         str[i] = toupper((unsigned char)str[i]);
     }
 }
+#endif
 
 int main(void) {
-    char line[MAX_LINE];
-    char *args[MAX_ARGS];
-
     /* emulator setup */
     struct memory_device* ram = memory_device_create(2 * 1000); // 2 KB
     struct core64 core;
     core.ram = ram;
+    emulator_self_test(&core);
 
+    #if !(defined(__COVERAGE__) || defined(COVERAGE_ENABLED))
+    char line[MAX_LINE];
+    char *args[MAX_ARGS];
     /* command-line debugger & runner because I don't want to use gdb 
     and I don't like doing things manually or putting printfs everywhere 
     besides it looks kind of cool doesnt it?
@@ -90,7 +93,7 @@ int main(void) {
             printf("rhex             \tprints all registers and their values as 16-char hex\n");
             printf("ri <start> [end] \t(register-inspect): <start> must specify a number or 64-bit register name (e.g, RAX)\n");
             printf("                 \tif <start> is a number it, in conjunction with [end] can specify a range of registers to inspect\n");
-            printf("step             \tsingle-steps the emulator one time");
+            printf("step             \tsingle-steps the emulator once");
             printf("exit             \tclose this command line\n");
         }
         else if (strcmp(args[0], "rhex") == 0) {
@@ -138,6 +141,8 @@ int main(void) {
             printf("Unknown command: %s\n", args[0]);
         }
     }
+    #endif
 
+    memory_device_destroy(ram);
     return 0;
 }

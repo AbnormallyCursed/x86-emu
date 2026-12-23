@@ -16,7 +16,7 @@ static int8_t fetch_disp8(struct core64* ctx) {
 
 uint64_t modrm_effective_address_64(struct core64* ctx, modrm_t modrm, struct decoded_instr inst) {
     uint64_t address = 0;
-    pf_rex_t rex = inst.rex;
+    decoded_rex rex = inst.rex;
 
     if (modrm.rm == 0b100) {
         /* SIB BYTE */
