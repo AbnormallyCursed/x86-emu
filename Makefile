@@ -46,6 +46,15 @@ SRCS     := $(shell find $(SRC_DIR) -name '*.c')
 OBJS     := $(patsubst $(SRC_DIR)/%.c, $(OBJ_DIR)/%.o, $(SRCS))
 DEPS     := $(OBJS:.o=.d)
 
+# Unit tests (Criterion). Criterion supplies main(), so main.o is left out of the link.
+# bin/app -> bin/tests, bin/app-cov -> bin/tests-cov, bin/app-asan -> bin/tests-asan, ...
+TEST_DIR     := tests
+TEST_SRCS    := $(shell find $(TEST_DIR) -name '*.c')
+TEST_OBJ_DIR := $(OBJ_DIR)/tests
+TEST_OBJS    := $(patsubst $(TEST_DIR)/%.c, $(TEST_OBJ_DIR)/%.o, $(TEST_SRCS))
+TEST_TARGET  := $(patsubst bin/app%,bin/tests%,$(TARGET))
+DEPS         += $(TEST_OBJS:.o=.d)
+
 # Default target
 .PHONY: all clean run asan ubsan coverage coverage-html
 all: $(TARGET)
@@ -56,23 +65,35 @@ asan:
 ubsan:
 	$(MAKE) SANITIZE=ubsan run
 
+# Coverage = the unit-test run. The report is always produced, then make still
+# fails if any test failed (the test binary's exit status is preserved).
 coverage:
-	$(MAKE) COVERAGE=1 run
-	gcovr -r . --filter $(SRC_DIR) $(OBJ_DIR)
+	$(MAKE) COVERAGE=1 bin/tests-cov
+	./bin/tests-cov; rc=$$?; gcovr -r . --filter $(SRC_DIR) $(OBJ_DIR); exit $$rc
 
 coverage-html:
-	$(MAKE) COVERAGE=1 run
+	$(MAKE) COVERAGE=1 bin/tests-cov
 	@mkdir -p build/coverage-report
-	gcovr -r . --filter $(SRC_DIR) --html-details build/coverage-report/index.html $(OBJ_DIR)
-	xdg-open build/coverage-report/index.html
+	./bin/tests-cov; rc=$$?; \
+	gcovr -r . --filter $(SRC_DIR) --html-details build/coverage-report/index.html $(OBJ_DIR); \
+	xdg-open build/coverage-report/index.html; exit $$rc
 
 # Link the final executable
 $(TARGET): $(OBJS)
 	@mkdir -p $(dir $@)
 	$(CC) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
+# Link the unit-test runner (all of src/ except main.o, plus tests/)
+$(TEST_TARGET): $(TEST_OBJS) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	@mkdir -p $(dir $@)
+	$(CC) $(LDFLAGS) $^ $(LDLIBS) -lcriterion -o $@
+
 # Compile .c files into .o files
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(TEST_OBJ_DIR)/%.o: $(TEST_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
